@@ -1,0 +1,42 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model FounderProfile {
+  id              String         @id @default(cuid())
+  clerkUserId     String         @unique
+  companyName     String?
+  industry        String?
+  stage           String?
+  foundedDate     DateTime?
+  encryptedApiKey String?
+  theme           String         @default("dark")
+  currency        String         @default("INR")
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  snapshots       BurnSnapshot[]
+}
+
+model BurnSnapshot {
+  id           String         @id @default(cuid())
+  founderId    String
+  founder      FounderProfile @relation(fields: [founderId], references: [id])
+  snapshotDate DateTime
+  periodLabel  String
+  inputs       Json
+  metrics      Json
+  notes        String?
+  isAutoSave   Boolean        @default(false)
+  deletedAt    DateTime?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+
+  @@unique([founderId, periodLabel])
+  @@index([founderId, snapshotDate])
+  @@index([founderId, isAutoSave])
+}

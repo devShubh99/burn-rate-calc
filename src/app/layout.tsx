@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { ClerkProvider } from "@clerk/nextjs";
+import { ThemeProvider } from "@/components/shared/ThemeProvider";
+import { NavBar } from "@/components/shared/NavBar";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -23,11 +26,33 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
-      <body className="min-h-full flex flex-col">{children}</body>
-    </html>
+    <ClerkProvider>
+      <ThemeProvider>
+        <html
+          lang="en"
+          className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+          suppressHydrationWarning
+        >
+          {/* eslint-disable-next-line @next/next/no-head-element */}
+          <head>
+            <script dangerouslySetInnerHTML={{ __html: `
+              (function() {
+                try {
+                  const cookie = document.cookie
+                    .split(';')
+                    .find(c => c.trim().startsWith('theme='));
+                  const theme = cookie ? cookie.split('=')[1].trim() : 'dark';
+                  document.documentElement.setAttribute('data-theme', theme);
+                } catch(e) {}
+              })();
+            ` }} />
+          </head>
+          <body className="min-h-full flex flex-col">
+            <NavBar />
+            <main className="flex-1 flex flex-col">{children}</main>
+          </body>
+        </html>
+      </ThemeProvider>
+    </ClerkProvider>
   );
 }
